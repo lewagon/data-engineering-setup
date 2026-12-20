@@ -525,11 +525,11 @@ mkdir -p ~/code/wagon-de-bootcamp && cd $_
 Check that you are in the `wagon-de-bootcamp` folder. Then:
 
 ```bash
-curl -L -o main.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/main-automation/automation/infra/main.tf \
-&& curl -L -o provider.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/main-automation/automation/infra/provider.tf \
-&& curl -L -o variables.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/main-automation/automation/infra/variables.tf \
-&& curl -L -o terraform.tfvars https://raw.githubusercontent.com/lewagon/data-engineering-setup/main-automation/automation/infra/terraform.tfvars \
-&& curl -L -o .terraform.lock.hcl https://raw.githubusercontent.com/lewagon/data-engineering-setup/main-automation/automation/infra/.terraform.lock.hcl
+curl -L -o main.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/automation-uv/automation/infra/main.tf \
+&& curl -L -o provider.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/automation-uv/automation/infra/provider.tf \
+&& curl -L -o variables.tf https://raw.githubusercontent.com/lewagon/data-engineering-setup/automation-uv/automation/infra/variables.tf \
+&& curl -L -o terraform.tfvars https://raw.githubusercontent.com/lewagon/data-engineering-setup/automation-uv/automation/infra/terraform.tfvars \
+&& curl -L -o .terraform.lock.hcl https://raw.githubusercontent.com/lewagon/data-engineering-setup/automation-uv/automation/infra/.terraform.lock.hcl
 ```
 
 
