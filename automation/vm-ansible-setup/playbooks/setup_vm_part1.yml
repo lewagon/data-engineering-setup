@@ -95,10 +95,14 @@
             mode: '0644'
 
         - name: Add Docker apt repository
-          ansible.builtin.apt_repository:
-            repo: >
-              deb [arch={{ architecture }} signed-by=/etc/apt/keyrings/docker.asc]
-              https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+          ansible.builtin.deb822_repository:
+            name: docker
+            types: deb
+            uris: https://download.docker.com/linux/ubuntu
+            suites: "{{ ansible_distribution_release }}"
+            components: stable
+            architectures: "{{ architecture }}"
+            signed_by: /etc/apt/keyrings/docker.asc
             state: present
 
         - name: Update apt cache
@@ -229,10 +233,14 @@
             executable: /bin/bash
 
         - name: Add HashiCorp apt repository
-          ansible.builtin.apt_repository:
-            repo: >
-              deb [arch={{ architecture }} signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg]
-              https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main
+          ansible.builtin.deb822_repository:
+            name: hashicorp
+            types: deb
+            uris: https://apt.releases.hashicorp.com
+            suites: "{{ ansible_distribution_release }}"
+            components: main
+            architectures: "{{ architecture }}"
+            signed_by: /usr/share/keyrings/hashicorp-archive-keyring.gpg
             state: present
 
         - name: Update apt cache
@@ -261,10 +269,14 @@
             mode: '0644'
 
         - name: Add GitHub CLI apt repository
-          ansible.builtin.apt_repository:
-            repo: >
-              deb [arch={{ architecture }} signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg]
-              https://cli.github.com/packages stable main
+          ansible.builtin.deb822_repository:
+            name: githubcli
+            types: deb
+            uris: https://cli.github.com/packages
+            suites: stable
+            components: main
+            architectures: "{{ architecture }}"
+            signed_by: /usr/share/keyrings/githubcli-archive-keyring.gpg
             state: present
 
         - name: Install GitHub CLI
