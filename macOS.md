@@ -879,20 +879,20 @@ To customise this configuration for yourself, you'll need to **fork** the reposi
 **Forking** creates a copy of the repository under your account (`your_github_username/dotfiles`), which you can then modify with your personal information, such as your name.
 
 <details>
-<summary>❗ I started a Le Wagon <strong>Web Development</strong> or <strong>Data Science</strong> bootcamp in 2021 or earlier. ❗</summary>
+<summary>❗ I started a Le Wagon <strong>Web Development</strong>, <strong>AI Software Development</strong>,  <strong>Data Science</strong> or <strong>Data Analytics</strong> bootcamp in 2026 or earlier. ❗</summary>
 
 You may have a older version of the Le Wagon dotfiles. The second Ansible playbook will try to modify some of these dotfiles.
 
 
 Open a ticket with a TA and do one of the following:
-- Compare your existing dotfiles with the current Le Wagon pyenv-based [dotfiles 🔗](https://github.com/lewagon/dotfiles/tree/master-pyenv), particularly the `.zshrc` and `settings.json` - if there is no meaningful difference, continue with the setup.
+- Compare your existing dotfiles with the current Le Wagon [dotfiles 🔗](https://github.com/lewagon/dotfiles/tree/master), particularly the `.zshrc` and `settings.json` - if there is no meaningful difference, continue with the setup.
 - If you are OK with losing your existing dotfiles - delete your existing dotfiles repository on GitHub and continue with the setup
 - If you do not want to lose your existing dotfiles, we recommend working with branches:
     - On your **laptop**, or wherever you have a **local** copy of **your** copy of dotfiles
     - Create a branch of your existing dotfiles setup, and push to GitHub - `origin <branchname>`
-    - Create a new local branch `master-pyenv`.
-    - Switch to `master-pyenv`
-    - Pull from `upstream master-pyenv`
+    - Create a new local branch `master-uv`.
+    - Switch to `master-uv`
+    - Pull from `upstream master`
     - Resolve any conflicts, commit, and push. It is important that you accept incoming changes to the `zprofile`, `.zshrc`, and `settings.json` files.
     - Continue with the setup
 </details>
@@ -915,14 +915,6 @@ To fork the Le Wagon dotfiles repository and clone it on your Virtual Machine. E
 ```bash
 mkdir -p ~/code/$GITHUB_USERNAME && cd $_
 gh repo fork lewagon/dotfiles --clone
-```
-
-Next, we need to make sure we use the version of the dotfiles that are made for our `pyenv` based setup:
-
-```bash
-cd ~/code/$GITHUB_USERNAME/dotfiles
-git fetch upstream
-git checkout -b master-pyenv upstream/master-pyenv --no-track
 ```
 
 Run the `dotfiles` installer with:
