@@ -1,3 +1,8 @@
+data "google_compute_image" "ubuntu" {
+  family      = "ubuntu-2604-lts"
+  project     = "ubuntu-os-cloud"
+}
+
 resource "google_compute_address" "static_ip" {
   name   = "${var.instance_name}-static-ip"
   region = var.region
@@ -11,7 +16,7 @@ resource "google_compute_instance" "my-instance" {
 
   boot_disk {
     initialize_params {
-      image = "ubuntu-2204-jammy-v20250305"
+      image = data.google_compute_image.ubuntu.self_link
       size  = 100
       type  = "pd-balanced"
     }

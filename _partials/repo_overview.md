@@ -26,7 +26,7 @@ upstream        git@github.com:lewagon/data-engineering-challenges.git (push)
 
 From the `data-engineering-challenges` folder root **on your VM**, we'll run `make install`, which triggers 3 operations:
 
-- `make install-poetry`: `cd` (**c**hange **d**irectory) into each challenge folder, and run `poetry install` inside each! (takes a while)
+- `make uv-sync`: `cd` (**c**hange **d**irectory) into each challenge folder, and run `uv sync` inside each! (takes a while)
 - `make allow-envrc`: allow `direnv` to execute inside each folder (otherwise you have to manually "allow" it)
 - `make own-repo`: allows your user to be the linux "owner" of all files in this challenge folder
 

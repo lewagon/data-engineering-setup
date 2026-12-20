@@ -4,58 +4,22 @@ We've used two ansible playbooks to configure our Virtual Machine. Let's run som
 
 ❗ If any of these checks error out, raise a ticket with a TA 🙋
 
-#### Python
-
-🧪 To test:
-
-```bash
-python --version
-```
-
-Should return:
-
-```bash
-Python 3.12.8
-```
-
-#### Pyenv
-
-🧪 To test:
-
-```bash
-pyenv versions
-```
-
-Should return:
-
-```
-  system
-* 3.12.8 (set by /home/<your_username>/.pyenv/version)
-```
-
-❗ Note: There should be a `*` next to 3.12.8
-
 #### Pipx
 
 🧪 To test:
 
 ```bash
-pipx list
+uv tool list
 ```
 
 Should return something similar too:
 
 ```
-venvs are in /home/<your_username>/.local/share/pipx/venvs
-apps are exposed on your $PATH at /home/<your_username>/.local/bin
-manual pages are exposed at /home/<your_username>/.local/share/man
-   package poetry 2.3.1, installed using Python 3.12.8
-    - poetry
-   package ruff 0.14.13, installed using Python 3.12.8
-    - ruff
-   package tldr 3.4.3, installed using Python 3.12.8
-    - tldr
-    - man1/tldr.1
+package ruff 0.14.13
+- ruff
+package tldr 3.4.3
+- tldr
+- man1/tldr.1
 ```
 
 #### Docker
@@ -109,7 +73,7 @@ minikube start
 Should return:
 
 ```
-😄  minikube v1.35.0 on Ubuntu 22.04 (amd64)
+😄  minikube v1.35.0 on Ubuntu 26.04 (amd64)
 ✨  Automatically selected the docker driver. Other choices: none, ssh
 📌  Using Docker driver with root privileges
 👍  Starting "minikube" primary control-plane node in "minikube" cluster

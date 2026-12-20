@@ -10,7 +10,7 @@ We'll be creating our Virtual Machine with Terraform
 We're almost at the point of creating your Virtual Machine.
 
 The specifications of the Virtual Machine and Network Settings you'll use for the bootcamp are:
-- Operation System: Ubuntu 22.04 LTS
+- Operation System: Ubuntu 26.04 LTS
 - CPU: 4 Virtual CPU cores (2 physical CPU cores)
 - RAM: 16 GB
 - Storage (Persistent Disk): 100 GB balanced

@@ -30,15 +30,12 @@ And the playbook should start running! If you're asked if you want VS Code to be
 
 While the playbook is running, let's go through what is being installed and configured.
 
-**Python and Poetry**
+**Python and uv**
 
-Ubuntu 22.04 has Python pre-installed, but not the version we're going to use. We are going to use Python [3.12.8](https://www.python.org/downloads/release/python-3128/)
+Ubuntu 26.04 has Python pre-installed, but we don't want to use the system Python for our work.
 
-- Install [**pyenv** 🔗](https://github.com/pyenv/pyenv) and [**pyenv-virtualenv** 🔗](https://github.com/pyenv/pyenv-virtualenv). We'll use **pyenv** to manage the Python versions installed on the VM
-- Install Python 3.12.8 with pyenv
-- Install [**pipx** 🔗](https://pipx.pypa.io/stable/): Pipx is used to install python packages we want _globally_ available while still using virtual environments, like Poetry!
-- Installing a few global python packages with **pipx**:
-    - [**Poetry** 🔗]((https://python-poetry.org/)): Poetry is a modern Python package manager we will use throughout the bootcamp.
+- Install [**uv** 🔗](https://docs.astral.sh/uv/) to manage the Python versions installed on the VM and challenge virtual environments.
+- Installing a few global python packages with **`uv tool`**:
     - [**Ruff** 🔗]((https://docs.astral.sh/ruff/)): Ruff Is used to format and lint Python code.
     - [**tldr** 🔗]((https://github.com/tldr-pages/tldr)): tldr has much more readable version of `man` pages. Useful for quickly finding out how a program works.
 
@@ -57,7 +54,6 @@ Ubuntu 22.04 has Python pre-installed, but not the version we're going to use. W
 
 **Shell and System Configuration**
 
-- Create the **direnv** poetry function. The same one from the lecture! This makes it easier to work with poetry.
 - Adding some **Oh-My-ZSH** Plugins: by modifying your `.zshrc` file. Here's a list of the extra plugins:
     - **pyenv**: Auto-complete for pyenv, a tool used to manage python virtual environments
     - **gcloud**: Auto-complete for the gcloud CLI tool

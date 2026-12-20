@@ -8,7 +8,7 @@
     architecture: "{{ 'amd64' if ansible_architecture == 'x86_64' else ansible_architecture }}"
     ansible_shell_executable: /usr/bin/zsh
     spark_version: "3.5.3"
-    python_version: "3.12.8"
+    python_version: "3.14"
   tasks:
     - name: Debug Variables
       ansible.builtin.debug:
@@ -43,18 +43,18 @@
           become_user: "{{ my_user }}"
           become: true
 
-    - name: Add .zshrc plugins - direnv, pyenv, gcloud
+    - name: Add .zshrc plugins - direnv, gcloud
       ansible.builtin.lineinfile:
         path: "~/.zshrc"
         regexp: "plugins="
-        line: "plugins=(git gitfast last-working-dir common-aliases zsh-syntax-highlighting history-substring-search pyenv ssh-agent direnv gcloud)"
+        line: "plugins=(git gitfast last-working-dir common-aliases zsh-syntax-highlighting history-substring-search ssh-agent direnv gcloud)"
         create: true
         mode: "0644"
       become_user: "{{ my_user }}"
       become: true
       tags: zshrc
 
-    - name: Add Spark, pyenv, pipx to PATH
+    - name: Add Spark and uv to PATH
       ansible.builtin.blockinfile:
         path: "~/.zshrc"
         block: |
@@ -62,12 +62,7 @@
           export SPARK_HOME=$HOME/spark/spark-{{ spark_version }}-bin-hadoop3
           export PATH=$PATH:$SPARK_HOME/bin
 
-          # pyenv
-          export PYENV_ROOT="$HOME/.pyenv"
-          [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-          eval "$(pyenv init - zsh)"
-
-          # pipx
+          # uv
           export PATH="$HOME/.local/bin:$PATH"
         marker: "# {mark} ANSIBLE CREATED BLOCK: path vars"
         create: true
@@ -75,28 +70,6 @@
       become_user: "{{ my_user }}"
       become: true
       tags: zshrc
-
-    - name: Create direnv Poetry function
-      ansible.builtin.blockinfile:
-        path: "~/.direnvrc"
-        block: |
-          layout_poetry() {
-            if [[ ! -f pyproject.toml ]]; then
-                log_error 'No pyproject.toml found. Use `poetry new` or `poetry init` to create one first.'
-                exit 2
-            fi
-            # create venv if it doesn't exist
-            poetry run true
-
-            export VIRTUAL_ENV=$(poetry env info --path)
-            export POETRY_ACTIVE=1
-            PATH_add "$VIRTUAL_ENV/bin"
-          }
-        marker: "# {mark} ANSIBLE CREATED BLOCK: layout_poetry"
-        create: true
-        mode: "0644"
-      become_user: "{{ my_user }}"
-      become: true
 
     - name: VS Code Config
       tags: vscode
@@ -180,112 +153,47 @@
               become_user: "{{ my_user }}"
               become: true
 
-    - name: Install pyenv
+    - name: Install uv
       tags: python
       block:
-        - name: Check if pyenv is installed
+        - name: Check if uv is installed
           ansible.builtin.stat:
-            path: "/home/{{ my_user }}/.pyenv"
-          register: pyenv_installed
+            path: "/home/{{ my_user }}/.local/bin/uv"
+          register: uv_installed
 
-        - name: Install pyenv # noqa latest[git]
-          ansible.builtin.git:
-            repo: "https://github.com/pyenv/pyenv.git"
-            dest: "/home/{{ my_user }}/.pyenv"
+        - name: Install uv
+          ansible.builtin.shell: |
+            curl -LsSf https://astral.sh/uv/install.sh | sh
           become_user: "{{ my_user }}"
           become: true
-          when: not pyenv_installed.stat.exists
-
-    - name: Install pyenv-virtualenv
-      tags: python
-      block:
-        - name: Check if pyenv-virtualenv is installed
-          ansible.builtin.stat:
-            path: "/home/{{ my_user }}/.pyenv/plugins/pyenv-virtualenv"
-          register: pyenv_virtualenv_installed
-
-        - name: Install pyenv-virtualenv # noqa latest[git]
-          ansible.builtin.git:
-            repo: "https://github.com/pyenv/pyenv-virtualenv.git"
-            dest: "/home/{{ my_user }}/.pyenv/plugins/pyenv-virtualenv"
-          become_user: "{{ my_user }}"
-          become: true
-          when: not pyenv_virtualenv_installed.stat.exists
-
-    - name: Install Python using pyenv
-      tags: python
-      block:
-        - name: Check if Python is installed
-          ansible.builtin.command: >
-            zsh -c 'export PYENV_ROOT="$HOME/.pyenv";
-            export PATH="$PYENV_ROOT/bin:$PATH";
-            eval "$(pyenv init --path)";
-            pyenv versions --bare'
-          become_user: "{{ my_user }}"
-          become: true
-          register: python_installed
-          changed_when: false
-
-        - name: Install Python with pyenv - takes a while
-          ansible.builtin.command: >
-            zsh -c 'export PYENV_ROOT="$HOME/.pyenv";
-            export PATH="$PYENV_ROOT/bin:$PATH";
-            eval "$(pyenv init --path)";
-            pyenv install {{ python_version }} && pyenv global {{ python_version }}'
-          become_user: "{{ my_user }}"
-          become: true
-          when: python_version not in python_installed.stdout
+          when: not uv_installed.stat.exists
           changed_when: true
 
-    - name: Install pipx
-      tags: pipx
+    - name: Install Python using uv
+      tags: python
       block:
-        - name: Check if pipx is installed
-          ansible.builtin.stat:
-            path: "/home/{{ my_user }}/.local/bin/pipx"
-          register: pipx_installed
-
-        - name: Install pipx
+        - name: Install Python with uv
           ansible.builtin.shell: |
             source ~/.zshrc
-            pip install --upgrade pip
-            python -m ensurepip --default-pip
-            python -m pip install --user pipx
-            python -m pipx ensurepath
+            uv python install {{ python_version }}
           become_user: "{{ my_user }}"
           become: true
-          when: not pipx_installed.stat.exists
           changed_when: true
 
-    - name: Install pipx packages
-      tags: pipx
+    - name: Install uv CLI tools
+      tags: uv_tools
       block:
-        - name: Check installed pipx packages
-          ansible.builtin.command: "/home/{{ my_user }}/.local/bin/pipx list"
-          become_user: "{{ my_user }}"
-          become: true
-          register: pipx_list
-          changed_when: false
-
-        - name: Install missing pipx packages - poetry, tldr, ruff
-          ansible.builtin.command: "/home/{{ my_user }}/.local/bin/pipx install {{ item }}"
+        - name: Install uv CLI tools - tldr, ruff, black
+          ansible.builtin.shell: |
+            source ~/.zshrc
+            uv tool install {{ item }}
           loop:
-            - poetry
             - tldr
             - ruff
             - black
           become_user: "{{ my_user }}"
           become: true
-          when: "item not in pipx_list.stdout"
           changed_when: true
-
-    - name: Ensure Poetry venv is set to in-project
-      ansible.builtin.shell: |
-        source ~/.zshrc
-        poetry config virtualenvs.in-project true
-      become_user: "{{ my_user }}"
-      become: true
-      changed_when: false
 
     - name: Get GitHub Username using gh CLI
       ansible.builtin.command: gh api user --jq '.login'
