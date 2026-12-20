@@ -488,7 +488,7 @@ We'll be creating our Virtual Machine with Terraform
 We're almost at the point of creating your Virtual Machine.
 
 The specifications of the Virtual Machine and Network Settings you'll use for the bootcamp are:
-- Operation System: Ubuntu 22.04 LTS
+- Operation System: Ubuntu 26.04 LTS
 - CPU: 4 Virtual CPU cores (2 physical CPU cores)
 - RAM: 16 GB
 - Storage (Persistent Disk): 100 GB balanced
@@ -994,15 +994,12 @@ And the playbook should start running! If you're asked if you want VS Code to be
 
 While the playbook is running, let's go through what is being installed and configured.
 
-**Python and Poetry**
+**Python and uv**
 
-Ubuntu 22.04 has Python pre-installed, but not the version we're going to use. We are going to use Python [3.12.8](https://www.python.org/downloads/release/python-3128/)
+Ubuntu 26.04 has Python pre-installed, but we don't want to use the system Python for our work.
 
-- Install [**pyenv** 🔗](https://github.com/pyenv/pyenv) and [**pyenv-virtualenv** 🔗](https://github.com/pyenv/pyenv-virtualenv). We'll use **pyenv** to manage the Python versions installed on the VM
-- Install Python 3.12.8 with pyenv
-- Install [**pipx** 🔗](https://pipx.pypa.io/stable/): Pipx is used to install python packages we want _globally_ available while still using virtual environments, like Poetry!
-- Installing a few global python packages with **pipx**:
-    - [**Poetry** 🔗]((https://python-poetry.org/)): Poetry is a modern Python package manager we will use throughout the bootcamp.
+- Install [**uv** 🔗](https://docs.astral.sh/uv/) to manage the Python versions installed on the VM and challenge virtual environments.
+- Installing a few global python packages with **`uv tool`**:
     - [**Ruff** 🔗]((https://docs.astral.sh/ruff/)): Ruff Is used to format and lint Python code.
     - [**tldr** 🔗]((https://github.com/tldr-pages/tldr)): tldr has much more readable version of `man` pages. Useful for quickly finding out how a program works.
 
@@ -1021,7 +1018,6 @@ Ubuntu 22.04 has Python pre-installed, but not the version we're going to use. W
 
 **Shell and System Configuration**
 
-- Create the **direnv** poetry function. The same one from the lecture! This makes it easier to work with poetry.
 - Adding some **Oh-My-ZSH** Plugins: by modifying your `.zshrc` file. Here's a list of the extra plugins:
     - **pyenv**: Auto-complete for pyenv, a tool used to manage python virtual environments
     - **gcloud**: Auto-complete for the gcloud CLI tool
@@ -1062,58 +1058,22 @@ We've used two ansible playbooks to configure our Virtual Machine. Let's run som
 
 ❗ If any of these checks error out, raise a ticket with a TA 🙋
 
-#### Python
-
-🧪 To test:
-
-```bash
-python --version
-```
-
-Should return:
-
-```bash
-Python 3.12.8
-```
-
-#### Pyenv
-
-🧪 To test:
-
-```bash
-pyenv versions
-```
-
-Should return:
-
-```
-  system
-* 3.12.8 (set by /home/<your_username>/.pyenv/version)
-```
-
-❗ Note: There should be a `*` next to 3.12.8
-
 #### Pipx
 
 🧪 To test:
 
 ```bash
-pipx list
+uv tool list
 ```
 
 Should return something similar too:
 
 ```
-venvs are in /home/<your_username>/.local/share/pipx/venvs
-apps are exposed on your $PATH at /home/<your_username>/.local/bin
-manual pages are exposed at /home/<your_username>/.local/share/man
-   package poetry 2.3.1, installed using Python 3.12.8
-    - poetry
-   package ruff 0.14.13, installed using Python 3.12.8
-    - ruff
-   package tldr 3.4.3, installed using Python 3.12.8
-    - tldr
-    - man1/tldr.1
+package ruff 0.14.13
+- ruff
+package tldr 3.4.3
+- tldr
+- man1/tldr.1
 ```
 
 #### Docker
@@ -1167,7 +1127,7 @@ minikube start
 Should return:
 
 ```
-😄  minikube v1.35.0 on Ubuntu 22.04 (amd64)
+😄  minikube v1.35.0 on Ubuntu 26.04 (amd64)
 ✨  Automatically selected the docker driver. Other choices: none, ssh
 📌  Using Docker driver with root privileges
 👍  Starting "minikube" primary control-plane node in "minikube" cluster
@@ -1301,7 +1261,7 @@ upstream        git@github.com:lewagon/data-engineering-challenges.git (push)
 
 From the `data-engineering-challenges` folder root **on your VM**, we'll run `make install`, which triggers 3 operations:
 
-- `make install-poetry`: `cd` (**c**hange **d**irectory) into each challenge folder, and run `poetry install` inside each! (takes a while)
+- `make uv-sync`: `cd` (**c**hange **d**irectory) into each challenge folder, and run `uv sync` inside each! (takes a while)
 - `make allow-envrc`: allow `direnv` to execute inside each folder (otherwise you have to manually "allow" it)
 - `make own-repo`: allows your user to be the linux "owner" of all files in this challenge folder
 
