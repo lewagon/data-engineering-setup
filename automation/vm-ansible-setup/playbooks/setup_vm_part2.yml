@@ -169,6 +169,19 @@
           when: not uv_installed.stat.exists
           changed_when: true
 
+    - name: Configure uv to use Python 3.12 by default
+      ansible.builtin.blockinfile:
+        path: "~/.zshrc"
+        block: |
+          # uv Python version
+          export UV_PYTHON={{ python_version }}
+        marker: "# {mark} ANSIBLE CREATED BLOCK: uv python version"
+        create: true
+        mode: "0644"
+      become_user: "{{ my_user }}"
+      become: true
+      tags: python
+
     - name: Install Python using uv
       tags: python
       block:
