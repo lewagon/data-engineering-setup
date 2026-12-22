@@ -1074,11 +1074,14 @@ uv tool list
 Should return something similar too:
 
 ```
-package ruff 0.14.13
+black v26.12.0
+- black
+- blackd
+- blackd-format
+ruff v0.17.8
 - ruff
-package tldr 3.4.3
+tldr v3.4.4
 - tldr
-- man1/tldr.1
 ```
 
 #### Docker
@@ -1125,14 +1128,13 @@ For more examples and ideas, visit:
 We can start by testing `minikube`:
 
 ```bash
-# Start
 minikube start
 ```
 
 Should return:
 
 ```
-😄  minikube v1.35.0 on Ubuntu 26.04 (amd64)
+😄  minikube v1.39.0 on Ubuntu 26.04 (amd64)
 ✨  Automatically selected the docker driver. Other choices: none, ssh
 📌  Using Docker driver with root privileges
 👍  Starting "minikube" primary control-plane node in "minikube" cluster
