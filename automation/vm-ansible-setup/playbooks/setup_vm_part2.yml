@@ -47,7 +47,7 @@
       ansible.builtin.lineinfile:
         path: "~/.zshrc"
         regexp: "plugins="
-        line: "plugins=(git gitfast last-working-dir common-aliases zsh-syntax-highlighting history-substring-search ssh-agent direnv gcloud)"
+        line: "plugins=(git gitfast last-working-dir common-aliases zsh-syntax-highlighting history-substring-search ssh-agent gcloud)"
         create: true
         mode: "0644"
       become_user: "{{ my_user }}"
@@ -153,45 +153,102 @@
               become_user: "{{ my_user }}"
               become: true
 
-    - name: Install uv
+    - name: Configure Python with uv
       tags: python
       block:
-        - name: Check if uv is installed
-          ansible.builtin.stat:
-            path: "/home/{{ my_user }}/.local/bin/uv"
-          register: uv_installed
-
         - name: Install uv
-          ansible.builtin.shell: |
-            curl -LsSf https://astral.sh/uv/install.sh | sh
-          become_user: "{{ my_user }}"
-          become: true
-          when: not uv_installed.stat.exists
-          changed_when: true
+          block:
+            - name: Check if uv is installed
+              ansible.builtin.stat:
+                path: "/home/{{ my_user }}/.local/bin/uv"
+              register: uv_installed
 
-    - name: Configure uv to use Python 3.12 by default
-      ansible.builtin.blockinfile:
-        path: "~/.zshrc"
-        block: |
-          # uv Python version
-          export UV_PYTHON={{ python_version }}
-        marker: "# {mark} ANSIBLE CREATED BLOCK: uv python version"
-        create: true
-        mode: "0644"
-      become_user: "{{ my_user }}"
-      become: true
-      tags: python
+            - name: Install uv
+              ansible.builtin.shell: |
+                curl -LsSf https://astral.sh/uv/install.sh | sh
+              become_user: "{{ my_user }}"
+              become: true
+              when: not uv_installed.stat.exists
+              changed_when: true
 
-    - name: Install Python using uv
-      tags: python
+        - name: Install Python using uv
+          block:
+            - name: Install Python with uv
+              ansible.builtin.shell: |
+                source ~/.zshrc
+                uv python install {{ python_version }}
+              become_user: "{{ my_user }}"
+              become: true
+              changed_when: true
+
+        - name: Configure uv default Python
+          block:
+            - name: Configure uv to use the selected Python by default
+              ansible.builtin.blockinfile:
+                path: "~/.zshrc"
+                block: |
+                  # uv Python version
+                  export UV_PYTHON={{ python_version }}
+                marker: "# {mark} ANSIBLE CREATED BLOCK: uv python version"
+                create: true
+                mode: "0644"
+              become_user: "{{ my_user }}"
+              become: true
+
+    - name: Configure direnv
+      tags: direnv
       block:
-        - name: Install Python with uv
-          ansible.builtin.shell: |
-            source ~/.zshrc
-            uv python install {{ python_version }}
+        - name: Install direnv
+          ansible.builtin.apt:
+            name: direnv
+            state: present
+
+        - name: Ensure direnv config directory exists
+          ansible.builtin.file:
+            path: "/home/{{ my_user }}/.config/direnv"
+            state: directory
+            mode: "0755"
           become_user: "{{ my_user }}"
           become: true
-          changed_when: true
+
+        - name: Add layout_uv support for direnv < 2.38
+          ansible.builtin.copy:
+            dest: "/home/{{ my_user }}/.config/direnv/direnvrc"
+            mode: "0644"
+            content: |
+              layout_uv() {
+                watch_file pyproject.toml
+                watch_file uv.lock
+                watch_file .python-version
+
+                if [[ -d .venv ]]; then
+                  VIRTUAL_ENV="$(pwd)/.venv"
+                else
+                  uv venv
+                  VIRTUAL_ENV="$(pwd)/.venv"
+                fi
+
+                if [[ -f uv.lock ]]; then
+                  uv sync --frozen
+                elif [[ -f pyproject.toml ]]; then
+                  uv sync
+                fi
+
+                PATH_add "$VIRTUAL_ENV/bin"
+                export VIRTUAL_ENV
+              }
+          become_user: "{{ my_user }}"
+          become: true
+
+        - name: Ensure direnv hooked into shell
+          ansible.builtin.lineinfile:
+            path: "~/.zshrc"
+            regexp: "direnv hook"
+            line: "if (( $+commands[direnv] )); then eval \"$(direnv hook zsh)\"; fi"
+            create: true
+            mode: "0644"
+          become_user: "{{ my_user }}"
+          become: true
 
     - name: Install uv CLI tools
       tags: uv_tools
