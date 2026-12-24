@@ -86,6 +86,8 @@
           register: vscode_installed_extensions
           changed_when: false
           when: vscode_cli_path.stdout | length > 0
+          become_user: "{{ my_user }}"
+          become: true
 
         - name: Install additional VS Code extensions
           ansible.builtin.command: "{{ vscode_cli_path.stdout }} --install-extension {{ item }}"
@@ -98,7 +100,10 @@
             - redhat.vscode-yaml
             - ms-azuretools.vscode-containers
             - tamasfe.even-better-toml
-          when: vscode_cli_path.stdout | length > 0 and vscode_installed_extensions.stdout is defined and (item not in vscode_installed_extensions.stdout)
+          when:
+            - vscode_cli_path.stdout | length > 0
+            - vscode_installed_extensions.stdout_lines is defined
+            - (item | lower) not in (vscode_installed_extensions.stdout_lines | map('lower') | list)
           changed_when: true
           become_user: "{{ my_user }}"
           become: true
@@ -173,12 +178,27 @@
 
         - name: Install Python using uv
           block:
+            - name: Check for uv-managed Python
+              ansible.builtin.command:
+                argv:
+                  - "/home/{{ my_user }}/.local/bin/uv"
+                  - python
+                  - list
+                  - --managed-python
+                  - --only-installed
+                  - "{{ python_version }}"
+              register: installed_python
+              changed_when: false
+              become_user: "{{ my_user }}"
+              become: true
+
             - name: Install Python with uv
               ansible.builtin.shell: |
                 source ~/.zshrc
                 uv python install {{ python_version }}
               become_user: "{{ my_user }}"
               become: true
+              when: installed_python.stdout | trim | length == 0
               changed_when: true
 
         - name: Configure uv default Python
@@ -253,6 +273,13 @@
     - name: Install uv CLI tools
       tags: uv_tools
       block:
+        - name: Check installed uv CLI tools
+          ansible.builtin.command: "/home/{{ my_user }}/.local/bin/uv tool list"
+          register: installed_uv_tools
+          changed_when: false
+          become_user: "{{ my_user }}"
+          become: true
+
         - name: Install uv CLI tools - tldr, ruff, black
           ansible.builtin.shell: |
             source ~/.zshrc
@@ -263,6 +290,7 @@
             - black
           become_user: "{{ my_user }}"
           become: true
+          when: installed_uv_tools.stdout_lines | select('match', '^' ~ item ~ ' v') | list | length == 0
           changed_when: true
 
     - name: Get GitHub Username using gh CLI
