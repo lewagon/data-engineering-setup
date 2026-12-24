@@ -8,7 +8,7 @@
     architecture: "{{ 'amd64' if ansible_architecture == 'x86_64' else ansible_architecture }}"
     ansible_shell_executable: /usr/bin/zsh
     spark_version: "3.5.3"
-    python_version: "3.14"
+    python_version: "3.12"
   tasks:
     - name: Debug Variables
       ansible.builtin.debug:
